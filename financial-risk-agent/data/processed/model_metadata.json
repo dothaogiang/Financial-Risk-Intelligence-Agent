@@ -1,0 +1,29 @@
+{
+  "features": [
+    "RevolvingUtilizationOfUnsecuredLines",
+    "age",
+    "NumberOfTime30-59DaysPastDueNotWorse",
+    "DebtRatio",
+    "MonthlyIncome",
+    "NumberOfOpenCreditLinesAndLoans",
+    "NumberOfTimes90DaysLate",
+    "NumberRealEstateLoansOrLines",
+    "NumberOfTime60-89DaysPastDueNotWorse",
+    "NumberOfDependents",
+    "total_late_payments",
+    "debt_to_income",
+    "credit_utilization_per_line",
+    "has_real_estate"
+  ],
+  "best_threshold": 0.7367947101593018,
+  "roc_auc": 0.8701126804350082,
+  "avg_precision": 0.40911827051941,
+  "best_params": {
+    "n_estimators": 376,
+    "max_depth": 4,
+    "learning_rate": 0.024584472147474213,
+    "subsample": 0.6895793581753122,
+    "colsample_bytree": 0.6182021141550192,
+    "min_child_weight": 6
+  }
+}

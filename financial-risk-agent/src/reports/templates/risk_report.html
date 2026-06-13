@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; color: #333; font-size: 13px; }
+  .header { background: #1a365d; color: white; padding: 24px; border-radius: 8px; margin-bottom: 24px; }
+  .header h1 { margin: 0; font-size: 22px; }
+  .header p  { margin: 6px 0 0; opacity: 0.8; font-size: 12px; }
+  .risk-badge { display: inline-block; padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+  .HIGH   { background: #fed7d7; color: #c53030; }
+  .MEDIUM { background: #fefcbf; color: #b7791f; }
+  .LOW    { background: #c6f6d5; color: #276749; }
+  .section { background: #f7fafc; border-left: 4px solid #3182ce; padding: 16px; margin: 16px 0; border-radius: 4px; }
+  .section h2 { margin: 0 0 12px; font-size: 15px; color: #2d3748; }
+  .metric { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+  .metric:last-child { border-bottom: none; }
+  .metric-label { color: #718096; }
+  .metric-value { font-weight: bold; color: #2d3748; }
+  .factor { padding: 8px; margin: 6px 0; background: white; border-radius: 4px; border: 1px solid #e2e8f0; }
+  .factor-name  { font-weight: bold; color: #4a5568; }
+  .factor-impact { font-size: 11px; color: #718096; }
+  .recommendation { padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0; }
+  .rec-REJECT  { background: #fff5f5; border: 2px solid #fc8181; }
+  .rec-APPROVE { background: #f0fff4; border: 2px solid #68d391; }
+  .rec-REVIEW  { background: #fffff0; border: 2px solid #f6e05e; }
+  .rec-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+  .footer { margin-top: 32px; text-align: center; font-size: 11px; color: #a0aec0; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th { background: #edf2f7; padding: 8px; text-align: left; font-size: 12px; }
+  td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏦 Báo Cáo Phân Tích Rủi Ro Tài Chính</h1>
+  <p>Financial Risk Intelligence Agent · {{ report_date }}</p>
+  <p>Session ID: {{ session_id }}</p>
+</div>
+
+<!-- Overall Risk -->
+<div style="text-align:center; margin: 20px 0;">
+  <p style="color:#718096; margin-bottom:8px;">Mức độ rủi ro tổng thể</p>
+  <span class="risk-badge {{ overall_risk }}">{{ overall_risk }}</span>
+</div>
+
+<!-- Credit Scoring -->
+{% if credit %}
+<div class="section">
+  <h2>📊 Phân Tích Rủi Ro Tín Dụng</h2>
+  <div class="metric">
+    <span class="metric-label">Xác suất vỡ nợ</span>
+    <span class="metric-value">{{ "%.1f"|format(credit.default_probability * 100) }}%</span>
+  </div>
+  <div class="metric">
+    <span class="metric-label">Mức độ rủi ro</span>
+    <span class="metric-value"><span class="risk-badge {{ credit.risk_level }}">{{ credit.risk_level }}</span></span>
+  </div>
+  {% if credit.top_risk_factors %}
+  <p style="margin: 12px 0 6px; font-weight:bold; color:#4a5568;">Yếu tố rủi ro chính:</p>
+  {% for factor in credit.top_risk_factors %}
+  <div class="factor">
+    <div class="factor-name">{{ factor.feature }}</div>
+    <div class="factor-impact">Impact: {{ "%.4f"|format(factor.impact) }}</div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Fraud Detection -->
+{% if fraud %}
+<div class="section">
+  <h2>🔍 Phân Tích Phát Hiện Gian Lận</h2>
+  <div class="metric">
+    <span class="metric-label">Xác suất gian lận</span>
+    <span class="metric-value">{{ "%.1f"|format(fraud.fraud_probability * 100) }}%</span>
+  </div>
+  <div class="metric">
+    <span class="metric-label">Kết luận</span>
+    <span class="metric-value">{{ "⚠️ Nghi ngờ gian lận" if fraud.is_fraud else "✅ Bình thường" }}</span>
+  </div>
+  <div class="metric">
+    <span class="metric-label">Mức độ rủi ro</span>
+    <span class="metric-value">{{ fraud.risk_level }}</span>
+  </div>
+</div>
+{% endif %}
+
+<!-- Sentiment -->
+{% if sentiment %}
+<div class="section">
+  <h2>📰 Phân Tích Sentiment Thị Trường</h2>
+  <div class="metric">
+    <span class="metric-label">Xu hướng tổng thể</span>
+    <span class="metric-value">{{ sentiment.overall_sentiment }}</span>
+  </div>
+  <div class="metric">
+    <span class="metric-label">Tín hiệu giao dịch</span>
+    <span class="metric-value">{{ sentiment.trading_signal }}</span>
+  </div>
+  {% if sentiment.details %}
+  <table>
+    <tr><th>Tin tức</th><th>Sentiment</th><th>Độ tin cậy</th></tr>
+    {% for d in sentiment.details %}
+    <tr>
+      <td>{{ d.text[:80] }}...</td>
+      <td>{{ d.sentiment }}</td>
+      <td>{{ "%.0f"|format(d.confidence * 100) }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Recommendation -->
+<div class="recommendation rec-{{ rec_class }}">
+  <div class="rec-title">{{ recommendation }}</div>
+  <p style="margin:0; color:#718096; font-size:12px;">{{ rec_detail }}</p>
+</div>
+
+<div class="footer">
+  <p>Báo cáo được tạo tự động bởi Financial Risk Intelligence Agent</p>
+  <p>⚠️ Báo cáo này chỉ mang tính tham khảo, không phải tư vấn tài chính chính thức.</p>
+</div>
+
+</body>
+</html>
